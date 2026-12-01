@@ -45,3 +45,33 @@
 }
 /* Keep an accessible scroll fallback for unusually small screens or enlarged text.
  * Normal wall/laptop/phone viewports fit through layout, never hidden overflow. */
+
+/* Welcome uses the same height-aware spacing, without changing its copy. */
+.intro {
+  max-height: calc(100dvh - 6rem);
+  padding: clamp(1rem, 3dvh, 2.5rem) clamp(1.2rem, 4vw, 4rem);
+}
+.intro .eyebrow { margin-bottom: clamp(.5rem, 1.8dvh, 1.5rem); }
+.intro h1 { font-size: clamp(1.75rem, 5dvh, 4rem); }
+.intro .welcome-divider { margin: .5rem auto; }
+.intro > p:not(.eyebrow) { margin: .6rem 0; }
+.intro > p.welcome-enjoy { margin: .25rem 0 .75rem; }
+.intro #dataset-status:empty { display: none; }
+@media (min-width: 701px) and (max-height: 600px) {
+  .intro {
+    width: min(1160px, calc(100vw - 3rem));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    grid-template-areas: 'eyebrow copy' 'title copy' 'divider enjoy' 'begin begin' 'status status';
+    column-gap: clamp(1.2rem, 3vw, 3rem);
+    row-gap: .3rem;
+    align-items: center;
+    padding-block: 1rem;
+  }
+  .intro .eyebrow { grid-area: eyebrow; margin: 0; font-size: .7rem; letter-spacing: .18em; }
+  .intro h1 { grid-area: title; font-size: clamp(1.75rem, 5dvh, 2.5rem); }
+  .intro .welcome-divider { grid-area: divider; margin: .2rem auto; }
+  .intro > p:not(.eyebrow):not(.welcome-enjoy):not(#dataset-status) { grid-area: copy; font-size: 1rem; line-height: 1.4; margin: 0; }
+  .intro > p.welcome-enjoy { grid-area: enjoy; font-size: 1.15rem; margin: 0; }
+  .intro #begin { grid-area: begin; padding: .8rem 1.5rem; min-height: 44px; }
+  .intro #dataset-status { grid-area: status; margin: 0; }
+}
