@@ -66,10 +66,10 @@
  * Scale typography and controls with wall height, not just canvas resolution. */
 @media (min-aspect-ratio: 12/5) and (min-width: 1200px) {
   .wall-controls { gap: 1.4dvh; bottom: 2dvh; }
-  .wall-controls .sound { min-height: 9dvh; min-width: 12vw; font-size: clamp(1rem, 2.8dvh, 3.75rem); padding: 1.5dvh 2vw; gap: 1.2dvh; }
+  .wall-controls .sound { min-height: 12dvh; min-width: 12vw; font-size: clamp(1rem, 4.5dvh, 6rem); padding: 1.5dvh 2vw; gap: 1.2dvh; }
   #about::before { font-size: clamp(1.7rem, 4dvh, 5rem); }
   #sound::before { width: clamp(1.6rem, 3.8dvh, 5rem); height: clamp(1.6rem, 3.8dvh, 5rem); }
-  .hint { bottom: 13dvh; font-size: clamp(.85rem, 2dvh, 2.5rem); }
+  .hint { bottom: 16dvh; font-size: clamp(.85rem, 2dvh, 2.5rem); }
   #intro {
     width: 82vw;
     padding: clamp(1.2rem, 4dvh, 6rem) 4vw;
@@ -82,7 +82,7 @@
   #intro .eyebrow { grid-area: eyebrow; font-size: clamp(.85rem, 1.8dvh, 2.8rem); letter-spacing: .16em; margin: 0; }
   #intro h1 { grid-area: title; font-size: clamp(2.4rem, 6.5dvh, 8rem); }
   #intro .welcome-divider { grid-area: divider; }
-  #intro > p:not(.eyebrow):not(.welcome-enjoy):not(#dataset-status) { grid-area: copy; font-size: clamp(1.3rem, 3.4dvh, 4.5rem); line-height: 1.4; }
+  #intro > p:not(.eyebrow):not(.welcome-enjoy):not(#dataset-status) { grid-area: copy; max-width: none; font-size: clamp(1.3rem, 6dvh, 8rem); line-height: 1.4; }
   #intro > p.welcome-enjoy { grid-area: enjoy; font-size: clamp(1.4rem, 3.6dvh, 4.5rem); }
   #intro #begin { grid-area: begin; font-size: clamp(1.1rem, 2.8dvh, 3.5rem); min-width: 24vw; min-height: 8dvh; padding: 1.5dvh 3vw; }
   #intro #dataset-status { grid-area: status; }
@@ -102,7 +102,7 @@
   #about-dialog .about-tagline { grid-area: tagline; font-size: clamp(.8rem, 1.9dvh, 2.4rem); }
   #about-dialog .about-footer { grid-area: footer; }
   #about-dialog .about-kicker, #about-dialog .about-footer { font-size: clamp(.8rem, 1.9dvh, 2.4rem); }
-  #about-dialog .about-copy p { font-size: clamp(1.1rem, 2.7dvh, 3.5rem); line-height: 1.4; margin: 1.5dvh 0; }
+  #about-dialog .about-copy p { font-size: clamp(1.1rem, 5dvh, 7rem); line-height: 1.4; margin: 1.5dvh 0; }
   #about-dialog .about-copy .about-thanks { font-size: clamp(1.2rem, 3dvh, 3.8rem); }
   #about-dialog .about-kanji { display: none; }
   #about-dialog form { grid-area: close; justify-content: flex-start; }
