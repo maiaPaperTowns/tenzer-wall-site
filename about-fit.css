@@ -1,4 +1,14 @@
 /* About-only sizing: retain content and watercolor styling, fit short wall views. */
+.wall-controls .sound { min-height: 56px; font-size: 1rem; padding: 1rem 1.5rem; gap: .7rem; }
+#about::before { font-size: 1.7rem; }
+#sound::before { width: 1.6rem; height: 1.6rem; }
+.hint { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.8rem); }
+@media (max-width: 480px) {
+  .wall-controls { gap: .5rem; }
+  .wall-controls .sound { min-height: 52px; padding: .85rem 1rem; font-size: .9rem; gap: .5rem; }
+  #about::before { font-size: 1.4rem; }
+  #sound::before { width: 1.3rem; height: 1.3rem; }
+}
 #about-dialog {
   width: min(1120px, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
@@ -50,6 +60,53 @@
 .intro {
   max-height: calc(100dvh - 6rem);
   padding: clamp(1rem, 3dvh, 2.5rem) clamp(1.2rem, 4vw, 4rem);
+}
+
+/* Installation-scale UI: fixed 960/1120px panels are too small on a 7680px wall.
+ * Scale typography and controls with wall height, not just canvas resolution. */
+@media (min-aspect-ratio: 12/5) and (min-width: 1200px) {
+  .wall-controls { gap: 1.4dvh; bottom: 2dvh; }
+  .wall-controls .sound { min-height: 9dvh; min-width: 12vw; font-size: clamp(1rem, 2.8dvh, 3.75rem); padding: 1.5dvh 2vw; gap: 1.2dvh; }
+  #about::before { font-size: clamp(1.7rem, 4dvh, 5rem); }
+  #sound::before { width: clamp(1.6rem, 3.8dvh, 5rem); height: clamp(1.6rem, 3.8dvh, 5rem); }
+  .hint { bottom: 13dvh; font-size: clamp(.85rem, 2dvh, 2.5rem); }
+  #intro {
+    width: 82vw;
+    padding: clamp(1.2rem, 4dvh, 6rem) 4vw;
+    max-height: calc(100dvh - 7rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-areas: 'eyebrow copy' 'title copy' 'divider enjoy' 'begin begin' 'status status';
+    column-gap: 4vw;
+    row-gap: 1dvh;
+  }
+  #intro .eyebrow { grid-area: eyebrow; font-size: clamp(.85rem, 1.8dvh, 2.8rem); letter-spacing: .16em; margin: 0; }
+  #intro h1 { grid-area: title; font-size: clamp(2.4rem, 6.5dvh, 8rem); }
+  #intro .welcome-divider { grid-area: divider; }
+  #intro > p:not(.eyebrow):not(.welcome-enjoy):not(#dataset-status) { grid-area: copy; font-size: clamp(1.3rem, 3.4dvh, 4.5rem); line-height: 1.4; }
+  #intro > p.welcome-enjoy { grid-area: enjoy; font-size: clamp(1.4rem, 3.6dvh, 4.5rem); }
+  #intro #begin { grid-area: begin; font-size: clamp(1.1rem, 2.8dvh, 3.5rem); min-width: 24vw; min-height: 8dvh; padding: 1.5dvh 3vw; }
+  #intro #dataset-status { grid-area: status; }
+  #about-dialog[open] {
+    display: grid;
+    width: 86vw;
+    padding: 3.5dvh 4vw;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr);
+    grid-template-areas: 'kicker copy' 'title copy' 'divider copy' 'tagline copy' 'footer copy' 'close copy';
+    gap: 1dvh 4vw;
+    align-items: center;
+  }
+  #about-dialog .about-copy { width: 100%; grid-area: copy; }
+  #about-dialog .about-kicker { grid-area: kicker; }
+  #about-dialog h2 { grid-area: title; margin: 0; max-width: 100%; font-size: clamp(2.2rem, 6dvh, 7rem); }
+  #about-dialog .welcome-divider { grid-area: divider; }
+  #about-dialog .about-tagline { grid-area: tagline; font-size: clamp(.8rem, 1.9dvh, 2.4rem); }
+  #about-dialog .about-footer { grid-area: footer; }
+  #about-dialog .about-kicker, #about-dialog .about-footer { font-size: clamp(.8rem, 1.9dvh, 2.4rem); }
+  #about-dialog .about-copy p { font-size: clamp(1.1rem, 2.7dvh, 3.5rem); line-height: 1.4; margin: 1.5dvh 0; }
+  #about-dialog .about-copy .about-thanks { font-size: clamp(1.2rem, 3dvh, 3.8rem); }
+  #about-dialog .about-kanji { display: none; }
+  #about-dialog form { grid-area: close; justify-content: flex-start; }
+  #about-dialog form button { font-size: clamp(1rem, 2.5dvh, 3rem); min-height: 7dvh; padding: 1.5dvh 3vw; }
 }
 .intro .eyebrow { margin-bottom: clamp(.5rem, 1.8dvh, 1.5rem); }
 .intro h1 { font-size: clamp(1.75rem, 5dvh, 4rem); }
