@@ -6,6 +6,15 @@
   const hint = document.querySelector('#hint');
   const soundButton = document.querySelector('#sound');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TIMING=Object.freeze({feedback:.15,transform:.6,reveal:1,living:10,fade:.8});
+  window.TenzerInteractionTiming=TIMING;
+  function touchFeedback(x,y){
+    hint.classList.add('quiet');
+    const pulse=document.createElement('span');pulse.className='touch-feedback';
+    pulse.style.left=x+'px';pulse.style.top=y+'px';pulse.setAttribute('aria-hidden','true');
+    document.querySelector('#experience').append(pulse);
+    setTimeout(()=>pulse.remove(),reduced?30:TIMING.feedback*1000);
+  }
   // Windows infrared touch can synthesize a right-click after a long hold.
   // Capture on the document so this also covers controls and future overlays.
   document.addEventListener('contextmenu', event => event.preventDefault(), { capture: true });
@@ -69,7 +78,7 @@
     // Semantic hit target follows the original canvas glyph; visuals stay unchanged.
     const target=document.createElement('button');target.className='kanji-hit-target';
     target.setAttribute('aria-label',type.meaning+' '+type.glyph);target.textContent=type.glyph;
-    target.onclick=()=>burst(character);document.querySelector('#experience').append(target);
+    target.onclick=event=>burst(character,event.detail?{x:event.clientX,y:event.clientY}:null);document.querySelector('#experience').append(target);
     character.hitTarget=target;characters.push(character);
   }
 
@@ -94,14 +103,16 @@
     }
   }
 
-  function burst(c) {
+  function burst(c,point=null) {
     if (c.state !== 'falling') return;
+    touchFeedback(point?.x??c.x,point?.y??c.y);
     intro.classList.add('hidden');
     c.state = 'opening'; c.life = 0;
-    if(!['horse','waterfall'].includes(c.behavior))ripples.push({ x: c.x, y: c.y, r: c.size * .38, alpha: .62, hue: c.hue });
+    // A second tap during the preparation phase replaces the pending reveal.
+    scenes.filter(scene=>scene.life<0).forEach(scene=>{scene.max=scene.life;});
     const activeScenes = scenes.filter(scene => scene.life >= 0 && scene.life < scene.max);
     const currentScene = activeScenes[activeScenes.length - 1];
-    const outgoingFadeTime = c.transitions.switch;
+    const outgoingFadeTime = TIMING.fade;
     activeScenes.slice(0, -1).forEach(scene => { scene.max = scene.life; });
     if (currentScene) {
       // Clear the previous painting quickly so two detailed scenes never
@@ -111,8 +122,8 @@
     }
     scenes.push({
       entry: c, x: c.x, y: c.y,
-      life: 0, max: c.duration,
-      enterDuration: c.transitions.enter, exitDuration: c.transitions.exit, hue: c.hue
+      life: -(TIMING.feedback+TIMING.transform), max: TIMING.reveal+TIMING.living+TIMING.fade,
+      enterDuration: TIMING.reveal, exitDuration: TIMING.fade, hue: c.hue
     });
     if(sceneSound) {sceneSound.pause();sceneSound=null;}
     sceneEffect(c);
@@ -156,9 +167,8 @@
       // untouched while giving every character a deliberately generous hit area.
       if (d < c.size * 1.02 && d < distance) { best = c; distance = d; }
     }
-    if (best) burst(best);
-    else ripples.push({ x, y, r: 6, alpha: .28, hue: 205 });
-    hint.classList.add('quiet');
+    if (best) burst(best,{x,y});
+    else {touchFeedback(x,y);ripples.push({ x, y, r: 6, alpha: .28, hue: 205 });}
   }
 
   function drawCharacter(c, dt) {
@@ -171,7 +181,9 @@
       c.y += c.vy * dt * (h / 700); c.x += Math.sin(c.phase) * c.drift * dt;
       if (c.y > h + c.size) { c.state = 'gone'; setTimeout(() => started && spawnCharacter(), rand(1500,4000)); }
     } else {
-      c.alpha = Math.max(0, 1 - c.life / 3.8); c.scale = 1;
+      const progress=clamp((c.life-TIMING.feedback)/TIMING.transform,0,1);
+      const eased=progress*progress*(3-2*progress);
+      c.alpha = 1-eased; c.scale = reduced?1:1+eased*.18;
       if (c.alpha <= 0) c.state = 'gone';
     }
     if(c.hitTarget){
@@ -258,7 +270,7 @@
       await loadKanjiFonts().catch(()=>{});
       status.textContent=missing.length?'Unavailable artwork: '+missing.join(', ')+'. Other characters are ready.':'';
       if(new URLSearchParams(location.search).get('dataset')==='flower-review.json') setupFlowerReview();
-      ready=true;begin.disabled=false;begin.innerHTML='Explore <span aria-hidden="true">→</span>';start(true);
+      ready=true;begin.disabled=false;begin.textContent='Explore';start(true);
     } catch(error) {
       status.textContent='Unable to start: '+error.message;
       begin.textContent='Artwork unavailable';

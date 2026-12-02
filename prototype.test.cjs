@@ -4,6 +4,18 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const root=__dirname;
+test('soft single-tap sequence and concise welcome stay configured',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.ok(app.includes('feedback:.15,transform:.6,reveal:1,living:10,fade:.8'));
+  assert.ok(app.includes('event.clientX,y:event.clientY'));
+  assert.ok(app.includes("hint.classList.add('quiet')"));
+  assert.ok(app.includes('life: -(TIMING.feedback+TIMING.transform)'));
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  assert.ok(html.includes('Watch its meaning come alive.'));
+  for(const credit of ['Dave Berque','Hiroko Chiba','Maia Le','teamLab','Tenzer Technology Center','Information Technology Associates'])assert.ok(html.includes(credit));
+  const css=fs.readFileSync(path.join(root,'about-fit.css'),'utf8');
+  assert.ok(css.includes('.hint.quiet { opacity: 0; visibility: hidden; }'));
+});
 test('three supplied photos and original interface retained',()=>{
   const validator=require('./config-loader.js');
   const config=validator.validate(JSON.parse(fs.readFileSync(path.join(root,'config.json'))),'http://localhost:4185/config.json');
