@@ -27,6 +27,8 @@ test('original-photo motion renders finite geometry at wall and phone ratios',()
   vm.runInNewContext(fs.readFileSync(path.join(root,'photo-motion.js'),'utf8'),{window,document,console});
   const ctx=new Proxy({globalAlpha:1},{get:(o,k)=>k in o?o[k]:k==='createRadialGradient'?()=>({addColorStop(){}}):(...args)=>{for(const v of args)if(typeof v==='number')assert.ok(Number.isFinite(v));}});
   assert.equal(window.TenzerPhotoMotion.moonRiseSeconds,6);
+  assert.equal(window.TenzerPhotoMotion.riverLoopSeconds,24);
+  assert.equal(window.TenzerPhotoMotion.riverCamera,'stationary');
   for(const[w,h]of [[1920,540],[7680,2160],[390,844]])for(const[mode,id]of ['moon','river','fish'].entries())for(const time of [0,12,35]){
     const scene={entry:{id,images:[{naturalWidth:2172,naturalHeight:724},{naturalWidth:1254,naturalHeight:1254}]},life:time};
     window.drawStockScene(ctx,scene,.7,w,h,false);assert.equal(values.mode,mode);assert.equal(values.t,time);

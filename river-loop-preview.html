@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenzer River — stationary natural loop</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#172e30}canvas{display:block;width:100%;height:100%}#dataset-status{position:fixed;inset:1rem;color:white;font:18px sans-serif}</style>
+<canvas aria-label="Stationary river landscape with gently flowing water"></canvas>
+<p id="dataset-status" hidden></p>
+<script>window.drawStockScene=()=>{};</script>
+<script src="photo-motion.js?v=20261201-natural-river"></script>
+<script>
+  const view=document.querySelector('canvas'),ctx=view.getContext('2d');
+  const image=new Image(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const scene={life:0,entry:{id:'river',images:[image]}};
+  function resize(){
+    const width=innerWidth*devicePixelRatio,height=innerHeight*devicePixelRatio;
+    const scale=Math.min(1,Math.sqrt(4200000/(width*height)));
+    view.width=Math.round(width*scale);view.height=Math.round(height*scale);
+  }
+  let start;
+  function frame(now){
+    if(start===undefined)start=now;
+    scene.life=((now-start)/1000)%24;
+    window.drawStockScene(ctx,scene,1,view.width,view.height,reduce.matches);
+    requestAnimationFrame(frame);
+  }
+  image.onload=()=>{resize();requestAnimationFrame(frame);};
+  image.src='assets/river-restored-hd.webp';
+  addEventListener('resize',resize);
+  addEventListener('contextmenu',event=>event.preventDefault());
+</script>
+</html>

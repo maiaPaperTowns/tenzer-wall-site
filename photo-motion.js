@@ -13,6 +13,11 @@
   float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.)),f.x),f.y);}
   float fbm(vec2 p){return .57*noise(p)+.28*noise(p*2.03)+.15*noise(p*4.07);}
   vec3 samplePhoto(vec2 q){return texture2D(photo,clamp(q,vec2(.001),vec2(.999))).rgb;}
+  vec2 eddy(vec2 q,vec2 center,vec2 radius,float strength){
+    vec2 d=(q-center)/radius;
+    float weight=exp(-dot(d,d)*2.5);
+    return vec2(-d.y,d.x)*radius*weight*strength;
+  }
   vec2 fishRegion(vec2 q,vec2 center,vec2 radius,float angle,float phase){
     float c=cos(angle),s=sin(angle);vec2 local=mat2(c,-s,s,c)*(q-center);
     float weight=1.-smoothstep(.4,1.,length(local/radius));
@@ -45,15 +50,46 @@
       float visible=step(0.,mq.x)*step(mq.x,1.)*step(0.,mq.y)*step(mq.y,1.);
       col=samplePhoto(mq)*visible;
     }else if(mode<1.5){
-      float region=texture2D(mask,q).r;
-      // Two phase-offset flow samples avoid resets and keep rocks/trees stationary.
-      float a=fract(t*.21),b=fract(t*.21+.5),blend=abs(a-.5)*2.;
-      vec2 velocity=vec2((q.x-.45)*.012,.027)*( .35+q.y*q.y );
-      vec2 flutter=vec2(sin(q.y*70.-t*3.2),cos(q.x*61.+t*2.1))*.0012;
+      // A 24-second periodic field. Only water coordinates move; the camera,
+      // river banks, rock islands, tree trunks and distant terrain never move.
+      float cycle=mod(t,24.)*.2617993878;
+      float region=smoothstep(.72,.98,texture2D(mask,q).r);
+      float a=fract(t*.25),b=fract(t*.25+.5),blend=abs(a-.5)*2.;
+      float depth=smoothstep(.47,1.,q.y);
+      vec2 velocity=vec2((q.x-.44)*.018,.009+depth*.010)*(.3+depth);
+      // Local circulation in the sheltered water downstream of fixed rocks.
+      velocity+=eddy(q,vec2(.49,.63),vec2(.046,.028),.8);
+      velocity+=eddy(q,vec2(.54,.71),vec2(.045,.027),-.7);
+      velocity+=eddy(q,vec2(.47,.83),vec2(.065,.04),.65);
+      velocity+=eddy(q,vec2(.80,.96),vec2(.055,.035),-.6);
+      vec2 flutter=vec2(sin(q.y*95.-cycle*12.+sin(q.x*30.)),
+        cos(q.x*83.+cycle*8.))*(.00025+depth*.00065);
       vec2 qa=q-velocity*a+flutter,qb=q-velocity*b+flutter;
       vec3 flow=mix(samplePhoto(qa),samplePhoto(qb),blend);
       float safeA=texture2D(mask,clamp(qa,.001,.999)).r,safeB=texture2D(mask,clamp(qb,.001,.999)).r;
-      col=mix(col,flow,region*min(safeA,safeB)*.9*moving);
+      float safe=region*smoothstep(.72,.98,min(safeA,safeB));
+      col=mix(col,flow,safe*.92*moving);
+      // Animate the existing whitewater, rather than laying a new white sheet
+      // over the channel. Gentle fine foam and glints inherit source lighting.
+      float luma=dot(flow,vec3(.2126,.7152,.0722));
+      float foam=smoothstep(.48,.9,luma);
+      float filaments=sin(q.x*235.+sin(q.y*97.-cycle*12.)*2.)*
+        sin(q.y*185.-cycle*24.+sin(q.x*73.));
+      float reflected=pow(max(0.,sin(q.x*187.+sin(q.y*81.-cycle*6.)*1.3)),12.);
+      float rippleLight=sin(q.y*110.-cycle*12.+q.x*43.)*.011;
+      col+=vec3(.85,.95,1.)*(foam*filaments*.025+reflected*.014+rippleLight)*safe*moving;
+      // The source foam at rock lips breathes softly: no flying particles,
+      // large splashes, new objects, or changing water levels.
+      float lip=exp(-dot((q-vec2(.45,.62))/vec2(.065,.02),(q-vec2(.45,.62))/vec2(.065,.02)))+
+        exp(-dot((q-vec2(.49,.77))/vec2(.06,.023),(q-vec2(.49,.77))/vec2(.06,.023)));
+      col+=foam*lip*(.012+.012*sin(cycle*8.+q.x*90.))*safe*moving;
+      // Subpixel leaf-only breeze. Colour selection excludes sky, stone and
+      // woody trunks; displacement vanishes at edges of the water mask.
+      vec3 original=samplePhoto(q);
+      float leaf=smoothstep(.025,.12,original.g-max(original.r,original.b))*
+        smoothstep(.18,.4,q.y)*(1.-smoothstep(.78,.92,q.y))*(1.-region);
+      vec2 breeze=vec2(sin(cycle*2.+q.y*21.),cos(cycle*3.+q.x*17.)*.35)*.0004;
+      col=mix(col,samplePhoto(q+breeze),leaf*.65*moving);
     }else{
       // Independently masked source-photo regions; no generated fish, paint,
       // replacement scene, copied fish or global school translation.
@@ -84,12 +120,12 @@
   function texture(source){const v=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,v);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);return v;}
   const mask=document.createElement('canvas');mask.width=724;mask.height=483;const mc=mask.getContext('2d');mc.fillStyle='black';mc.fillRect(0,0,724,483);mc.fillStyle='white';
   // Water-only polygon traced in original photo coordinates; inner rock islands excluded.
-  mc.beginPath();[[.43,.47],[.48,.48],[.54,.53],[.58,.62],[.71,.73],[.81,.80],[1,.88],[1,1],[.29,1],[.32,.88],[.37,.74],[.33,.65],[.40,.57]].forEach(([x,y],i)=>i?mc.lineTo(x*724,y*483):mc.moveTo(x*724,y*483));mc.closePath();mc.fill();
-  mc.fillStyle='black';for(const [x,y,rx,ry]of [[.47,.60,.033,.023],[.38,.67,.027,.024],[.55,.67,.04,.02],[.34,.78,.04,.028],[.64,.77,.04,.023],[.38,.91,.035,.025]]){mc.beginPath();mc.ellipse(x*724,y*483,rx*724,ry*483,0,0,Math.PI*2);mc.fill();}
+  mc.beginPath();[[.405,.48],[.45,.49],[.49,.53],[.545,.57],[.53,.63],[.61,.70],[.70,.74],[.79,.78],[.81,.84],[.88,.90],[1,.95],[1,1],[.36,1],[.32,.90],[.35,.84],[.32,.79],[.33,.75],[.30,.72],[.36,.65],[.32,.62],[.38,.57],[.37,.54]].forEach(([x,y],i)=>i?mc.lineTo(x*724,y*483):mc.moveTo(x*724,y*483));mc.closePath();mc.fill();
+  mc.fillStyle='black';for(const [x,y,rx,ry]of [[.47,.595,.038,.025],[.38,.607,.018,.021],[.51,.665,.038,.023],[.425,.728,.025,.019],[.36,.73,.025,.018],[.43,.78,.047,.038],[.49,.79,.034,.018],[.32,.714,.021,.02],[.55,.653,.018,.02],[.79,.865,.035,.028],[.84,.932,.034,.036]]){mc.beginPath();mc.ellipse(x*724,y*483,rx*724,ry*483,0,0,Math.PI*2);mc.fill();}
   const soft=document.createElement('canvas');soft.width=724;soft.height=483;const sc=soft.getContext('2d');sc.fillStyle='black';sc.fillRect(0,0,724,483);sc.filter='blur(4px)';sc.drawImage(mask,0,0);const maskTexture=texture(soft);
   const photoTextures=new WeakMap();
   const previous=window.drawStockScene;
-  window.TenzerPhotoMotion={moonRiseSeconds:6};
+  window.TenzerPhotoMotion={moonRiseSeconds:6,riverLoopSeconds:24,riverCamera:'stationary'};
   window.drawStockScene=function(ctx,scene,fade,w,h,reducedMotion){
     const mode=['moon','river','fish'].indexOf(scene.entry.id);
     if(mode<0){previous(ctx,scene,fade,w,h,reducedMotion);return;}
