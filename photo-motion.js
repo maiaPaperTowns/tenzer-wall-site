@@ -54,9 +54,9 @@
       // river banks, rock islands, tree trunks and distant terrain never move.
       float cycle=mod(t,24.)*.2617993878;
       float region=smoothstep(.72,.98,texture2D(mask,q).r);
-      float a=fract(t*.25),b=fract(t*.25+.5),blend=abs(a-.5)*2.;
+      float a=fract(t/3.),b=fract(t/3.+.5),blend=abs(a-.5)*2.;
       float depth=smoothstep(.47,1.,q.y);
-      vec2 velocity=vec2((q.x-.44)*.018,.009+depth*.010)*(.3+depth);
+      vec2 velocity=vec2((q.x-.44)*.021,.011+depth*.012)*(.3+depth);
       // Local circulation in the sheltered water downstream of fixed rocks.
       velocity+=eddy(q,vec2(.49,.63),vec2(.046,.028),.8);
       velocity+=eddy(q,vec2(.54,.71),vec2(.045,.027),-.7);
@@ -86,8 +86,8 @@
       // Subpixel leaf-only breeze. Colour selection excludes sky, stone and
       // woody trunks; displacement vanishes at edges of the water mask.
       vec3 original=samplePhoto(q);
-      float leaf=smoothstep(.025,.12,original.g-max(original.r,original.b))*
-        smoothstep(.18,.4,q.y)*(1.-smoothstep(.78,.92,q.y))*(1.-region);
+      float leaf=smoothstep(.04,.14,original.g-max(original.r,original.b))*
+        smoothstep(.18,.4,q.y)*(1.-smoothstep(.55,.63,q.y))*(1.-region);
       vec2 breeze=vec2(sin(cycle*2.+q.y*21.),cos(cycle*3.+q.x*17.)*.35)*.0004;
       col=mix(col,samplePhoto(q+breeze),leaf*.65*moving);
     }else{
@@ -121,7 +121,7 @@
   const mask=document.createElement('canvas');mask.width=724;mask.height=483;const mc=mask.getContext('2d');mc.fillStyle='black';mc.fillRect(0,0,724,483);mc.fillStyle='white';
   // Water-only polygon traced in original photo coordinates; inner rock islands excluded.
   mc.beginPath();[[.405,.48],[.45,.49],[.49,.53],[.545,.57],[.53,.63],[.61,.70],[.70,.74],[.79,.78],[.81,.84],[.88,.90],[1,.95],[1,1],[.36,1],[.32,.90],[.35,.84],[.32,.79],[.33,.75],[.30,.72],[.36,.65],[.32,.62],[.38,.57],[.37,.54]].forEach(([x,y],i)=>i?mc.lineTo(x*724,y*483):mc.moveTo(x*724,y*483));mc.closePath();mc.fill();
-  mc.fillStyle='black';for(const [x,y,rx,ry]of [[.47,.595,.038,.025],[.38,.607,.018,.021],[.51,.665,.038,.023],[.425,.728,.025,.019],[.36,.73,.025,.018],[.43,.78,.047,.038],[.49,.79,.034,.018],[.32,.714,.021,.02],[.55,.653,.018,.02],[.79,.865,.035,.028],[.84,.932,.034,.036]]){mc.beginPath();mc.ellipse(x*724,y*483,rx*724,ry*483,0,0,Math.PI*2);mc.fill();}
+  mc.fillStyle='black';for(const [x,y,rx,ry]of [[.47,.595,.052,.035],[.38,.607,.028,.03],[.51,.665,.051,.034],[.425,.728,.038,.03],[.36,.73,.038,.029],[.43,.78,.062,.049],[.49,.79,.047,.029],[.32,.714,.032,.03],[.55,.653,.029,.03],[.79,.865,.05,.041],[.84,.932,.05,.048]]){mc.beginPath();mc.ellipse(x*724,y*483,rx*724,ry*483,0,0,Math.PI*2);mc.fill();}
   const soft=document.createElement('canvas');soft.width=724;soft.height=483;const sc=soft.getContext('2d');sc.fillStyle='black';sc.fillRect(0,0,724,483);sc.filter='blur(4px)';sc.drawImage(mask,0,0);const maskTexture=texture(soft);
   const photoTextures=new WeakMap();
   const previous=window.drawStockScene;
