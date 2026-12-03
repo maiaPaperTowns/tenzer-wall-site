@@ -90,6 +90,11 @@
         smoothstep(.18,.4,q.y)*(1.-smoothstep(.55,.63,q.y))*(1.-region);
       vec2 breeze=vec2(sin(cycle*2.+q.y*21.),cos(cycle*3.+q.x*17.)*.35)*.0004;
       col=mix(col,samplePhoto(q+breeze),leaf*.65*moving);
+      // A restrained, cool sage-blue grade softens the river landscape while
+      // retaining source luminance, natural highlights, and photographic detail.
+      float light=dot(col,vec3(.2126,.7152,.0722));
+      vec3 softer=mix(vec3(light),col,.84)*vec3(.96,1.0,1.025);
+      col=mix(col,softer,.65);
     }else{
       // Independently masked source-photo regions; no generated fish, paint,
       // replacement scene, copied fish or global school translation.
